@@ -36,8 +36,12 @@ object Dates {
         return "$dd ${names[m - 1]} ${y}H"
     }
 
-    fun hm(sec: Int): String = "%02d:%02d".format(sec / 3600, (sec % 3600) / 60)
-    fun hm(ms: Long): String = java.time.Instant.ofEpochMilli(ms).atZone(MYT).let { "%02d:%02d".format(it.hour, it.minute) }
+    private fun h12(h: Int, m: Int): String {
+        val hh = if (h % 12 == 0) 12 else h % 12
+        return "%d:%02d %s".format(hh, m, if (h % 24 < 12) "AM" else "PM")
+    }
+    fun hm(sec: Int): String = h12(sec / 3600 % 24, (sec % 3600) / 60)
+    fun hm(ms: Long): String = java.time.Instant.ofEpochMilli(ms).atZone(MYT).let { h12(it.hour, it.minute) }
 
     fun prayerName(ctx: Context, p: Prayer, date: LocalDate): String =
         if (p == Prayer.DHUHR && date.dayOfWeek == java.time.DayOfWeek.FRIDAY) ctx.getString(R.string.p_jumaat) else ctx.getString(p.labelRes)

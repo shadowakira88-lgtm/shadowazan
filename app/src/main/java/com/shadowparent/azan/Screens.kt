@@ -68,6 +68,7 @@ class AzanState(private val app: Context) {
     var failed by mutableStateOf(false)
     var zone by mutableStateOf(Prefs.zone(app))
     var zoneChosen by mutableStateOf(Prefs.zoneChosen(app))
+    var place by mutableStateOf(Prefs.place(app))
     var showZone by mutableStateOf(false)
     val modes = mutableStateMapOf<Prayer, Mode>().apply { Prayer.entries.forEach { put(it, Prefs.mode(app, it)) } }
 
@@ -84,9 +85,10 @@ class AzanState(private val app: Context) {
         loading = false
     }
 
-    suspend fun chooseZone(code: String) {
-        Prefs.setZone(app, code)
+    suspend fun chooseZone(code: String, placeName: String? = null) {
+        Prefs.setZone(app, code, placeName)
         zone = code
+        place = placeName
         zoneChosen = true
         data = null
         refresh(true)
@@ -129,9 +131,9 @@ fun AzanRoot(onLanguageChanged: () -> Unit) {
     }
     if (st.showZone) {
         val scope = rememberCoroutineScope()
-        ZoneDialog(current = st.zone, onDismiss = { st.showZone = false }) { code ->
+        ZoneDialog(currentPlace = st.place, currentZone = st.zone, onDismiss = { st.showZone = false }) { p ->
             st.showZone = false
-            scope.launch { st.chooseZone(code) }
+            scope.launch { st.chooseZone(p.code, p.label) }
         }
     }
 }
@@ -165,7 +167,7 @@ fun HomeScreen(st: AzanState) {
         Column {
             Text(Dates.gregorian(lang, today), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(Dates.hijri(lang, day, today), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-            Text("📍 " + Zones.byCode(st.zone).label, style = MaterialTheme.typography.bodySmall,
+            Text("📍 " + (st.place ?: Zones.byCode(st.zone).label), style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.clickable { st.showZone = true })
         }
 
@@ -180,7 +182,7 @@ fun HomeScreen(st: AzanState) {
 
         Card(
             Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF0F7B5F))
         ) {
             Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (next != null) {
@@ -240,11 +242,14 @@ fun HomeScreen(st: AzanState) {
 }
 
 @Composable
-fun ZoneDialog(current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
+fun ZoneDialog(currentPlace: String?, currentZone: String, onDismiss: () -> Unit, onPick: (Place) -> Unit) {
+    val ctx = LocalContext.current
+    val all = remember { Places.all(ctx) }
     var q by remember { mutableStateOf("") }
-    val list = remember(q) {
+    val grouped = remember(q) {
         val k = q.trim().lowercase()
-        Zones.all.filter { k.isEmpty() || it.area.lowercase().contains(k) || it.state.lowercase().contains(k) || it.code.lowercase().contains(k) }
+        all.filter { k.isEmpty() || it.name.lowercase().contains(k) || it.state.lowercase().contains(k) || it.code.lowercase().contains(k) }
+            .groupBy { it.state }
     }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -255,13 +260,20 @@ fun ZoneDialog(current: String, onDismiss: () -> Unit, onPick: (String) -> Unit)
                 OutlinedTextField(q, { q = it }, singleLine = true, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth())
                 Box(Modifier.heightIn(max = 380.dp)) {
                     LazyColumn {
-                        items(list, key = { it.code }) { z ->
-                            Column(Modifier.fillMaxWidth().clickable { onPick(z.code) }.padding(vertical = 8.dp)) {
-                                Text(z.area, fontWeight = if (z.code == current) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (z.code == current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-                                Text(z.state + " · " + z.code, style = MaterialTheme.typography.bodySmall)
+                        grouped.forEach { (state, ps) ->
+                            item(key = "h_$state") {
+                                Text(state, Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
+                                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                             }
-                            HorizontalDivider()
+                            items(ps, key = { it.state + "|" + it.name + "|" + it.code }) { p ->
+                                val sel = if (currentPlace != null) p.label == currentPlace else p.code == currentZone
+                                Column(Modifier.fillMaxWidth().clickable { onPick(p) }.padding(vertical = 8.dp)) {
+                                    Text(p.name, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                                    Text(p.state + " · " + p.code, style = MaterialTheme.typography.bodySmall)
+                                }
+                                HorizontalDivider()
+                            }
                         }
                     }
                 }
@@ -269,6 +281,8 @@ fun ZoneDialog(current: String, onDismiss: () -> Unit, onPick: (String) -> Unit)
         }
     )
 }
+
+object ThemeState { var mode by mutableStateOf("auto") }
 
 @Composable
 fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
@@ -307,7 +321,7 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.zone), fontWeight = FontWeight.Bold)
-                Text(Zones.byCode(st.zone).label + " (" + st.zone + ")")
+                Text((st.place ?: Zones.byCode(st.zone).label) + " (" + st.zone + ")")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { st.showZone = true }) { Text(stringResource(R.string.choose_zone)) }
                     OutlinedButton(onClick = {
@@ -365,6 +379,17 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
                     OutlinedButton(onClick = {
                         ctx.startService(Intent(ctx, AzanService::class.java).setAction(AzanService.ACT_STOP))
                     }) { Text("⏹ " + stringResource(R.string.notif_stop)) }
+                }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.theme_title), fontWeight = FontWeight.Bold)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("auto" to R.string.theme_auto, "light" to R.string.theme_light, "dark" to R.string.theme_dark).forEach { (k, r) ->
+                        FilterChip(selected = ThemeState.mode == k, onClick = { ThemeState.mode = k; Prefs.setTheme(ctx, k) }, label = { Text(stringResource(r)) })
+                    }
                 }
             }
         }

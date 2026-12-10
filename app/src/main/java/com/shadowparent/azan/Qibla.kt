@@ -173,7 +173,7 @@ fun QiblaScreen(data: PrayerData?) {
 
         Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
             val green = Color(0xFF2E9E5B)
-            val dark = Color(0xFF1B1B1F)
+            val dark = MaterialTheme.colorScheme.onSurface
             val grey = Color(0xFFB0B5BA)
             Canvas(Modifier.fillMaxSize()) {
                 val c = Offset(size.width / 2, size.height / 2)

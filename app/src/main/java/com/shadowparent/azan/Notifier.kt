@@ -44,7 +44,7 @@ object Notifier {
         val name = Dates.prayerName(ctx, p, date)
         val title = if (p == Prayer.SYURUK || p == Prayer.IMSAK) ctx.getString(R.string.notif_time_of, name)
         else ctx.getString(R.string.notif_prayer, name)
-        val text = Dates.hm(timeMs) + " · " + Zones.byCode(Prefs.zone(ctx)).label
+        val text = Dates.hm(timeMs) + " · " + placeLabel(ctx)
         val open = PendingIntent.getActivity(
             ctx, 0, Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

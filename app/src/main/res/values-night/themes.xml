@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Azan" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#FF0B3D31</item>
+        <item name="android:windowBackground">#FF121614</item>
+    </style>
+</resources>

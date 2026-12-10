@@ -27,9 +27,9 @@
     <string name="tab_qibla">Kiblat</string>
     <string name="tab_settings">Tetapan</string>
 
-    <string name="choose_zone">Pilih zon</string>
+    <string name="choose_zone">Pilih lokasi</string>
     <string name="choose_zone_hint">Pilih zon JAKIM supaya waktu solat tepat untuk kawasan abang.</string>
-    <string name="search">Cari</string>
+    <string name="search">Cari lokasi (cth: Sungkai)</string>
     <string name="cancel">Batal</string>
     <string name="loading">Memuatkan waktu…</string>
     <string name="no_data">Belum ada waktu. Sambung internet dan tekan Refresh.</string>
@@ -89,4 +89,8 @@
     <string name="qibla_adjust_reset">Set semula</string>
     <string name="qibla_adjust_hint">Kalau kompas terpesong, hadap arah yang abang pasti betul (contoh tanda kiblat di surau) kemudian tekan −1° atau +1° sehingga dail jadi hijau.</string>
     <string name="qibla_calibrate_how">Untuk kalibrasi: tanggalkan casing magnet, jauhkan dari besi, kemudian goyang telefon perlahan bentuk angka 8 beberapa kali. Buka Google Maps dan buat sama juga boleh kalibrasi kompas.</string>
+    <string name="theme_title">Paparan</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme_light">Siang</string>
+    <string name="theme_dark">Malam</string>
 </resources>

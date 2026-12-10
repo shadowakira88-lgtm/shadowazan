@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.SystemClock
 import android.widget.RemoteViews
 import java.time.Instant
@@ -72,8 +71,8 @@ object WidgetUi {
             v.setTextViewText(names[i], Dates.prayerName(ctx, p, today))
             v.setTextViewText(times[i], if (day != null) Dates.hm(day.t[p.ordinal]) else "--:--")
             val hot = next != null && next.prayer == p && next.date == today
-            v.setTextColor(times[i], if (hot) Color.parseColor("#0F7B5F") else Color.parseColor("#1B1B1F"))
-            v.setTextColor(names[i], if (hot) Color.parseColor("#0F7B5F") else Color.parseColor("#5F6368"))
+            v.setTextColor(times[i], ctx.getColor(if (hot) R.color.w_accent else R.color.w_text))
+            v.setTextColor(names[i], ctx.getColor(if (hot) R.color.w_accent else R.color.w_sub))
         }
         val last = Prefs.lastRefresh(ctx)
         v.setTextViewText(

@@ -34,7 +34,15 @@ object Prefs {
 
     fun zone(ctx: Context): String = sp(ctx).getString("zone", null) ?: Zones.DEFAULT
     fun zoneChosen(ctx: Context): Boolean = sp(ctx).getString("zone", null) != null
-    fun setZone(ctx: Context, code: String) { sp(ctx).edit().putString("zone", code).apply() }
+    fun setZone(ctx: Context, code: String, place: String? = null) {
+        sp(ctx).edit().putString("zone", code).putString("place", place).apply()
+    }
+    /** "Sungkai, Perak": the town chosen by the user (null when only a zone was chosen). */
+    fun place(ctx: Context): String? = sp(ctx).getString("place", null)
+
+    /** "auto" (follow the phone), "light" or "dark". */
+    fun theme(ctx: Context): String = sp(ctx).getString("theme", null) ?: "auto"
+    fun setTheme(ctx: Context, v: String) { sp(ctx).edit().putString("theme", v).apply() }
 
     fun mode(ctx: Context, p: Prayer): Mode =
         try { Mode.valueOf(sp(ctx).getString("mode_" + p.key, null) ?: p.defaultMode.name) } catch (e: Exception) { p.defaultMode }

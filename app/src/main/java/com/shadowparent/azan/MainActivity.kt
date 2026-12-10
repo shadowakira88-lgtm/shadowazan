@@ -7,7 +7,9 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.core.content.ContextCompat
@@ -24,15 +26,31 @@ class MainActivity : ComponentActivity() {
         ) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
+        ThemeState.mode = Prefs.theme(this)
         setContent {
-            MaterialTheme(
-                colorScheme = lightColorScheme(
-                    primary = Color(0xFF0F7B5F),
-                    secondary = Color(0xFF2E9E5B),
-                    primaryContainer = Color(0xFFD6F0E6),
-                    surfaceVariant = Color(0xFFEFF3F1)
-                )
-            ) { AzanRoot(onLanguageChanged = { recreate() }) }
+            val dark = when (ThemeState.mode) {
+                "dark" -> true
+                "light" -> false
+                else -> isSystemInDarkTheme()
+            }
+            val scheme = if (dark) darkColorScheme(
+                primary = Color(0xFF4CC9A0),
+                onPrimary = Color(0xFF00382A),
+                secondary = Color(0xFF5DD28B),
+                primaryContainer = Color(0xFF0B4A3A),
+                onPrimaryContainer = Color(0xFFD6F0E6),
+                background = Color(0xFF121614),
+                surface = Color(0xFF121614),
+                surfaceVariant = Color(0xFF1F2623),
+                surfaceContainer = Color(0xFF1A201E),
+                surfaceContainerHighest = Color(0xFF252C29)
+            ) else lightColorScheme(
+                primary = Color(0xFF0F7B5F),
+                secondary = Color(0xFF2E9E5B),
+                primaryContainer = Color(0xFFD6F0E6),
+                surfaceVariant = Color(0xFFEFF3F1)
+            )
+            MaterialTheme(colorScheme = scheme) { AzanRoot(onLanguageChanged = { recreate() }) }
         }
     }
 }
