@@ -33,7 +33,9 @@ object PrayerStore {
             val days = (0 until a.length()).map {
                 val d = a.getJSONObject(it)
                 val ta = d.getJSONArray("t")
-                Day(LocalDate.parse(d.getString("d")), d.optString("h"), IntArray(ta.length()) { i -> ta.getInt(i) })
+                Day(LocalDate.parse(d.getString("d")), d.optString("h"), IntArray(ta.length()) { i ->
+                    ta.getInt(i) + (Prayer.entries.getOrNull(i)?.let { p -> Prefs.offset(ctx, p) } ?: 0) * 60
+                })
             }
             PrayerData(o.getString("zone"), o.optDouble("bearing", Double.NaN), days)
         }

@@ -319,6 +319,30 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
         }
 
         Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.tune_title), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.tune_hint), style = MaterialTheme.typography.bodySmall)
+                var ver by remember { mutableIntStateOf(0) }
+                Prayer.entries.forEach { p ->
+                    val off = Prefs.offset(ctx, p).also { ver }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(Dates.prayerName(ctx, p, java.time.LocalDate.of(2026, 1, 1)), Modifier.weight(1f))
+                        fun set(v: Int) {
+                            Prefs.setOffset(ctx, p, v); ver++
+                            st.reload(); Scheduler.scheduleAll(ctx); WidgetUi.updateAll(ctx)
+                        }
+                        OutlinedButton(onClick = { set(off - 1) }) { Text("−") }
+                        Text(
+                            (if (off > 0) "+" else "") + off + " " + stringResource(R.string.minute_short),
+                            Modifier.padding(horizontal = 8.dp), fontWeight = if (off != 0) FontWeight.Bold else FontWeight.Normal
+                        )
+                        OutlinedButton(onClick = { set(off + 1) }) { Text("+") }
+                    }
+                }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.sound), fontWeight = FontWeight.Bold)
                 Text(

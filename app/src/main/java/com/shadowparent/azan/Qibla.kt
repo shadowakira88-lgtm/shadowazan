@@ -156,7 +156,9 @@ fun QiblaScreen(data: PrayerData?) {
         source = stringResource(R.string.qibla_from_default)
     }
 
-    val (heading, accuracy, hasSensor) = rememberHeading(here)
+    val (rawHeading, accuracy, hasSensor) = rememberHeading(here)
+    var adj by remember { mutableStateOf(Prefs.qiblaOffset(ctx)) }
+    val heading = rawHeading + adj
     val diff = ((bearing - heading + 540.0) % 360.0 - 180.0).toFloat()
     val aligned = hasSensor && abs(diff) < 3f
 
@@ -232,6 +234,16 @@ fun QiblaScreen(data: PrayerData?) {
                 ask.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
             }) { Text(stringResource(R.string.qibla_allow_location)) }
         }
+        if (hasSensor) {
+            Text(stringResource(R.string.qibla_adjust, adj), fontWeight = FontWeight.Bold)
+            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.OutlinedButton(onClick = { adj = (adj - 1).coerceIn(-90, 90); Prefs.setQiblaOffset(ctx, adj) }) { Text("−1°") }
+                androidx.compose.material3.OutlinedButton(onClick = { adj = 0; Prefs.setQiblaOffset(ctx, 0) }) { Text(stringResource(R.string.qibla_adjust_reset)) }
+                androidx.compose.material3.OutlinedButton(onClick = { adj = (adj + 1).coerceIn(-90, 90); Prefs.setQiblaOffset(ctx, adj) }) { Text("+1°") }
+            }
+            Text(stringResource(R.string.qibla_adjust_hint), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+        }
+        Text(stringResource(R.string.qibla_calibrate_how), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
         Text(stringResource(R.string.qibla_tip), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
     }
 }

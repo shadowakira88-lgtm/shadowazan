@@ -45,6 +45,14 @@ object Prefs {
     fun soundUri(ctx: Context): String? = sp(ctx).getString("sound", null)
     fun setSoundUri(ctx: Context, uri: String?) { sp(ctx).edit().putString("sound", uri).apply() }
 
+    /** Fine-tune in minutes per prayer (to match the mosque or another app for your exact place). */
+    fun offset(ctx: Context, p: Prayer): Int = sp(ctx).getInt("off_" + p.key, 0)
+    fun setOffset(ctx: Context, p: Prayer, m: Int) { sp(ctx).edit().putInt("off_" + p.key, m.coerceIn(-10, 10)).apply() }
+
+    /** Compass correction in degrees, set by the user when the phone sensor reads off. */
+    fun qiblaOffset(ctx: Context): Int = sp(ctx).getInt("qibla_off", 0)
+    fun setQiblaOffset(ctx: Context, d: Int) { sp(ctx).edit().putInt("qibla_off", d.coerceIn(-90, 90)).apply() }
+
     fun lastFired(ctx: Context): Long = sp(ctx).getLong("fired", 0L)
     fun setLastFired(ctx: Context, t: Long) { sp(ctx).edit().putLong("fired", t).apply() }
 
