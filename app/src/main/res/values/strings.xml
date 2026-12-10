@@ -82,4 +82,11 @@
     <string name="update_banner_ready">Version %1$s is ready to install</string>
     <string name="update_banner_downloading">Downloading version %1$s…</string>
     <string name="update_install_now">Install now</string>
+    <string name="tune_title">Fine-tune times (minutes)</string>
+    <string name="tune_hint">JAKIM gives one set of times for the whole zone. If your place is a minute early or late compared to your mosque, adjust here for each prayer.</string>
+    <string name="minute_short">min</string>
+    <string name="qibla_adjust">Compass correction: %1$d°</string>
+    <string name="qibla_adjust_reset">Reset</string>
+    <string name="qibla_adjust_hint">If the compass reads off, face a direction you know is right (for example the mosque Qibla mark) and tap −1° or +1° until the dial turns green.</string>
+    <string name="qibla_calibrate_how">To calibrate: take off the magnetic case, move away from metal, then wave the phone slowly in a figure 8 a few times. Opening Google Maps and doing the same also calibrates the compass.</string>
 </resources>

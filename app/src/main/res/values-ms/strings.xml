@@ -82,4 +82,11 @@
     <string name="update_banner_ready">Versi %1$s sedia dipasang</string>
     <string name="update_banner_downloading">Memuat turun versi %1$s…</string>
     <string name="update_install_now">Pasang sekarang</string>
+    <string name="tune_title">Laras waktu (minit)</string>
+    <string name="tune_hint">JAKIM beri satu set waktu untuk seluruh zon. Kalau tempat abang awal atau lewat seminit berbanding surau atau app lain, laras di sini untuk setiap solat.</string>
+    <string name="minute_short">min</string>
+    <string name="qibla_adjust">Pembetulan kompas: %1$d°</string>
+    <string name="qibla_adjust_reset">Set semula</string>
+    <string name="qibla_adjust_hint">Kalau kompas terpesong, hadap arah yang abang pasti betul (contoh tanda kiblat di surau) kemudian tekan −1° atau +1° sehingga dail jadi hijau.</string>
+    <string name="qibla_calibrate_how">Untuk kalibrasi: tanggalkan casing magnet, jauhkan dari besi, kemudian goyang telefon perlahan bentuk angka 8 beberapa kali. Buka Google Maps dan buat sama juga boleh kalibrasi kompas.</string>
 </resources>
