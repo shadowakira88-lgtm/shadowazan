@@ -242,39 +242,76 @@ fun HomeScreen(st: AzanState) {
 }
 
 @Composable
+private fun Picker(label: String, value: String, options: List<Pair<String, String>>, onPick: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth()) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+        Box {
+            OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+                Text(value, Modifier.weight(1f), textAlign = TextAlign.Start, maxLines = 2)
+                Text("▾")
+            }
+            androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                options.forEach { (k, text) ->
+                    androidx.compose.material3.DropdownMenuItem(text = { Text(text) }, onClick = { open = false; onPick(k) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun ZoneDialog(currentPlace: String?, currentZone: String, onDismiss: () -> Unit, onPick: (Place) -> Unit) {
     val ctx = LocalContext.current
     val all = remember { Places.all(ctx) }
+    val states = remember { all.map { it.state }.distinct() }
+    val start = remember { all.firstOrNull { it.label == currentPlace } ?: all.firstOrNull { it.code == currentZone } ?: all.first() }
+    var state by remember { mutableStateOf(start.state) }
+    var zone by remember { mutableStateOf(start.code) }
+    var place by remember { mutableStateOf(start) }
     var q by remember { mutableStateOf("") }
-    val grouped = remember(q) {
+
+    val zones = all.filter { it.state == state }.map { it.code }.distinct()
+    val placesInZone = all.filter { it.state == state && it.code == zone }
+    val results = remember(q) {
         val k = q.trim().lowercase()
-        all.filter { k.isEmpty() || it.name.lowercase().contains(k) || it.state.lowercase().contains(k) || it.code.lowercase().contains(k) }
-            .groupBy { it.state }
+        if (k.isEmpty()) emptyList() else all.filter { it.name.lowercase().contains(k) || it.code.lowercase().contains(k) || it.state.lowercase().contains(k) }.take(60)
     }
+
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = {
+            if (q.isBlank()) TextButton(onClick = { onPick(place) }) { Text(stringResource(R.string.choose_ok)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         title = { Text(stringResource(R.string.choose_zone)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(q, { q = it }, singleLine = true, label = { Text(stringResource(R.string.search)) }, modifier = Modifier.fillMaxWidth())
-                Box(Modifier.heightIn(max = 380.dp)) {
-                    LazyColumn {
-                        grouped.forEach { (state, ps) ->
-                            item(key = "h_$state") {
-                                Text(state, Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 4.dp),
-                                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                            }
-                            items(ps, key = { it.state + "|" + it.name + "|" + it.code }) { p ->
-                                val sel = if (currentPlace != null) p.label == currentPlace else p.code == currentZone
-                                Column(Modifier.fillMaxWidth().clickable { onPick(p) }.padding(vertical = 8.dp)) {
-                                    Text(p.name, fontWeight = if (sel) FontWeight.Bold else FontWeight.Normal,
-                                        color = if (sel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-                                    Text(p.state + " · " + p.code, style = MaterialTheme.typography.bodySmall)
-                                }
-                                HorizontalDivider()
-                            }
+                if (q.isNotBlank()) {
+                    results.forEach { p ->
+                        Column(Modifier.fillMaxWidth().clickable { onPick(p) }.padding(vertical = 6.dp)) {
+                            Text(p.name, fontWeight = FontWeight.SemiBold)
+                            Text(p.state + " · " + p.code, style = MaterialTheme.typography.bodySmall)
                         }
+                        HorizontalDivider()
+                    }
+                } else {
+                    Picker(stringResource(R.string.state_label), state, states.map { it to it }) { s ->
+                        state = s
+                        val z = all.first { it.state == s }.code
+                        zone = z
+                        place = all.first { it.state == s && it.code == z }
+                    }
+                    Picker(
+                        stringResource(R.string.zone_label), zone + " · " + Zones.byCode(zone).area,
+                        zones.map { it to (it + " · " + Zones.byCode(it).area) }
+                    ) { z ->
+                        zone = z
+                        place = all.first { it.state == state && it.code == z }
+                    }
+                    Picker(stringResource(R.string.place_label), place.name, placesInZone.map { it.name to it.name }) { n ->
+                        place = placesInZone.first { it.name == n }
                     }
                 }
             }
@@ -300,14 +337,21 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
 
     fun detect() {
         scope.launch {
-            val loc = Qibla.lastKnown(ctx)
-            if (loc == null) {
+            Toast.makeText(ctx, ctx.getString(R.string.gps_wait), Toast.LENGTH_SHORT).show()
+            val d = Locate.detect(ctx)
+            if (d == null) {
                 Toast.makeText(ctx, ctx.getString(R.string.gps_none), Toast.LENGTH_LONG).show()
                 return@launch
             }
-            val code = withContext(Dispatchers.IO) { Net.zoneAt(loc.latitude, loc.longitude) }
-            if (code != null && Zones.all.any { it.code == code }) st.chooseZone(code)
-            else Toast.makeText(ctx, ctx.getString(R.string.gps_failed), Toast.LENGTH_LONG).show()
+            val p = d.place
+            val zone = d.zone
+            if (p != null) {
+                st.chooseZone(p.code, p.label)
+                Toast.makeText(ctx, ctx.getString(R.string.gps_found, p.label), Toast.LENGTH_LONG).show()
+            } else if (zone != null && Zones.all.any { it.code == zone }) {
+                st.chooseZone(zone, null)
+                Toast.makeText(ctx, ctx.getString(R.string.gps_zone_only, zone), Toast.LENGTH_LONG).show()
+            } else Toast.makeText(ctx, ctx.getString(R.string.gps_failed), Toast.LENGTH_LONG).show()
         }
     }
     val askLoc = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { detect() }

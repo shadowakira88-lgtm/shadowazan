@@ -93,4 +93,11 @@
     <string name="theme_auto">Auto</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Night</string>
+    <string name="gps_wait">Finding your location…</string>
+    <string name="gps_found">Location found: %1$s</string>
+    <string name="gps_zone_only">Town name not found, using zone %1$s</string>
+    <string name="state_label">State</string>
+    <string name="zone_label">JAKIM zone</string>
+    <string name="place_label">Place</string>
+    <string name="choose_ok">Select</string>
 </resources>

@@ -93,4 +93,11 @@
     <string name="theme_auto">Auto</string>
     <string name="theme_light">Siang</string>
     <string name="theme_dark">Malam</string>
+    <string name="gps_wait">Mencari lokasi abang…</string>
+    <string name="gps_found">Lokasi dikesan: %1$s</string>
+    <string name="gps_zone_only">Nama tempat tak jumpa, guna zon %1$s</string>
+    <string name="state_label">Negeri</string>
+    <string name="zone_label">Zon JAKIM</string>
+    <string name="place_label">Lokasi</string>
+    <string name="choose_ok">Pilih</string>
 </resources>

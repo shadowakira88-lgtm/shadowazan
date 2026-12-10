@@ -11,6 +11,9 @@ data class Place(val name: String, val state: String, val code: String) {
 object Places {
     private var cache: List<Place>? = null
 
+    /** State name of a zone code (for tie-breaks). */
+    fun cache(code: String): String? = cache?.firstOrNull { it.code == code }?.state
+
     @Synchronized
     fun all(ctx: Context): List<Place> {
         cache?.let { return it }

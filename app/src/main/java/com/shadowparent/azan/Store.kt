@@ -122,6 +122,15 @@ object Net {
     fun range(zone: String, from: LocalDate, to: LocalDate): Fetched? =
         parse(call("$BASE&period=duration&zone=$zone", "datestart=$from&dateend=$to"))
 
+    /** Place names around a position from OpenStreetMap: (specific names first, address lines). */
+    fun reverse(lat: Double, lon: Double): Pair<List<String>, List<String>> {
+        val o = JSONObject(call("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&addressdetails=1&accept-language=ms&lat=$lat&lon=$lon", null))
+        val a = o.optJSONObject("address") ?: return Pair(emptyList(), emptyList())
+        val names = listOf("neighbourhood", "suburb", "quarter", "village", "town", "city_district", "city", "municipality", "county", "state_district")
+            .mapNotNull { a.optString(it).ifBlank { null } }
+        return Pair(names, listOf(o.optString("display_name")))
+    }
+
     /** Zone for a GPS position (waktusolat.app maps coordinates to the JAKIM zone). */
     fun zoneAt(lat: Double, lon: Double): String? = try {
         JSONObject(call("https://api.waktusolat.app/zones/$lat/$lon", null)).optString("zone").ifBlank { null }

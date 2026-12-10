@@ -133,7 +133,7 @@ fun QiblaScreen(data: PrayerData?) {
     // one fresh position (the last known one can be old)
     DisposableEffect(perm) {
         val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        val l = LocationListener { loc = it }
+        val l = SimpleLoc { loc = it }
         if (perm) {
             lm.getProviders(true).forEach {
                 try { lm.requestLocationUpdates(it, 5000L, 100f, l, Looper.getMainLooper()) } catch (e: Exception) { }
