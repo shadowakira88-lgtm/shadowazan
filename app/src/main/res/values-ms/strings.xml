@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shadow Azan</string>
+    <string name="widget_desc">Waktu solat, solat seterusnya dan butang refresh</string>
+
+    <string name="p_imsak">Imsak</string>
+    <string name="p_fajr">Subuh</string>
+    <string name="p_syuruk">Syuruk</string>
+    <string name="p_dhuhr">Zohor</string>
+    <string name="p_jumaat">Jumaat</string>
+    <string name="p_asr">Asar</string>
+    <string name="p_maghrib">Maghrib</string>
+    <string name="p_isha">Isyak</string>
+
+    <string name="channel_name">Waktu solat</string>
+    <string name="channel_desc">Azan dan peringatan waktu solat</string>
+    <string name="notif_prayer">Masuk waktu %1$s</string>
+    <string name="notif_time_of">Waktu %1$s</string>
+    <string name="notif_stop">Berhenti</string>
+
+    <string name="next_prefix">Seterusnya: %1$s</string>
+    <string name="widget_no_data">Buka app untuk muat turun waktu</string>
+    <string name="widget_updating">Mengemas kini…</string>
+    <string name="widget_updated">Dikemas kini %1$s</string>
+
+    <string name="tab_times">Waktu</string>
+    <string name="tab_qibla">Kiblat</string>
+    <string name="tab_settings">Tetapan</string>
+
+    <string name="choose_zone">Pilih zon</string>
+    <string name="choose_zone_hint">Pilih zon JAKIM supaya waktu solat tepat untuk kawasan abang.</string>
+    <string name="search">Cari</string>
+    <string name="cancel">Batal</string>
+    <string name="loading">Memuatkan waktu…</string>
+    <string name="no_data">Belum ada waktu. Sambung internet dan tekan Refresh.</string>
+    <string name="refresh">Refresh</string>
+    <string name="refreshing">Sedang refresh…</string>
+    <string name="offline_note">Tak dapat hubungi JAKIM. Waktu yang tersimpan masih digunakan.</string>
+    <string name="mode_legend">🔊 bunyi azan + notifikasi · 🔔 notifikasi sahaja (senyap) · 🚫 mati. Tekan ikon untuk tukar.</string>
+
+    <string name="zone">Zon</string>
+    <string name="use_gps">Guna lokasi saya</string>
+    <string name="gps_none">Lokasi belum ditemui. Hidupkan lokasi dan cuba lagi.</string>
+    <string name="gps_failed">Tak jumpa zon untuk lokasi ini.</string>
+
+    <string name="sound">Bunyi azan</string>
+    <string name="sound_default">Nada penggera lalai telefon</string>
+    <string name="sound_file">Fail: %1$s</string>
+    <string name="sound_hint">Rakaman azan tidak disertakan. Pilih fail audio azan sendiri, jika tidak nada penggera lalai akan berbunyi.</string>
+    <string name="sound_pick">Pilih fail audio</string>
+    <string name="sound_reset">Guna lalai</string>
+    <string name="sound_test">Uji</string>
+
+    <string name="language">Bahasa</string>
+
+    <string name="battery_title">Penggera yang tepat</string>
+    <string name="battery_hint">Sesetengah telefon hentikan app di latar belakang. Benarkan Shadow Azan abaikan penjimatan bateri supaya azan tepat pada waktunya.</string>
+    <string name="battery_ok">Penjimatan bateri sudah dimatikan untuk app ini</string>
+    <string name="battery_button">Benarkan latar belakang</string>
+
+    <string name="data_source">Waktu: JAKIM e-solat. Tarikh: Masihi dan Hijrah.</string>
+
+    <string name="qibla_from_gps">Dari lokasi abang</string>
+    <string name="qibla_from_zone">Dari zon JAKIM (benarkan lokasi untuk lebih tepat)</string>
+    <string name="qibla_from_default">Lalai (Kuala Lumpur). Benarkan lokasi untuk arah tepat.</string>
+    <string name="qibla_no_sensor">Telefon ini tiada sensor kompas. Guna sudut dari utara.</string>
+    <string name="qibla_aligned">Abang menghadap Kiblat ✓</string>
+    <string name="qibla_turn">Pusing sehingga penanda hijau di atas</string>
+    <string name="qibla_calibrate">Kompas perlu dikalibrasi: gerakkan telefon bentuk angka 8.</string>
+    <string name="qibla_allow_location">Benarkan lokasi</string>
+    <string name="qibla_tip">Letakkan telefon mendatar dan jauh dari besi dan magnet.</string>
+
+    <string name="update_title">Kemas kini app</string>
+    <string name="update_current">Versi semasa: %1$s</string>
+    <string name="update_latest">Versi terkini sudah dipasang</string>
+    <string name="update_failed">Tak dapat semak kemas kini</string>
+    <string name="update_check">Semak kemas kini</string>
+    <string name="update_checking">Menyemak…</string>
+    <string name="update_available">Versi baru %1$s</string>
+    <string name="update_downloading_mb">Memuat turun %1$.1f / %2$.1f MB</string>
+    <string name="update_downloading_unknown">Memuat turun %1$.1f MB</string>
+    <string name="update_banner_ready">Versi %1$s sedia dipasang</string>
+    <string name="update_banner_downloading">Memuat turun versi %1$s…</string>
+    <string name="update_install_now">Pasang sekarang</string>
+</resources>

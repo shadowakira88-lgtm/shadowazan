@@ -1,0 +1,71 @@
+package com.shadowparent.azan
+
+import android.content.Context
+import android.content.res.Configuration
+import java.util.Locale
+
+/** What happens when a prayer time comes: azan sound + notification, notification only (silent), or nothing. */
+enum class Mode { SOUND, SILENT, OFF;
+    fun next(): Mode = when (this) { SOUND -> SILENT; SILENT -> OFF; OFF -> SOUND }
+}
+
+enum class Prayer(val key: String, val labelRes: Int) {
+    IMSAK("imsak", R.string.p_imsak),
+    FAJR("fajr", R.string.p_fajr),
+    SYURUK("syuruk", R.string.p_syuruk),
+    DHUHR("dhuhr", R.string.p_dhuhr),
+    ASR("asr", R.string.p_asr),
+    MAGHRIB("maghrib", R.string.p_maghrib),
+    ISHA("isha", R.string.p_isha);
+
+    val defaultMode: Mode get() = when (this) {
+        IMSAK -> Mode.OFF
+        SYURUK -> Mode.SILENT
+        else -> Mode.SOUND
+    }
+
+    companion object {
+        fun fromKey(k: String?): Prayer? = entries.firstOrNull { it.key == k }
+    }
+}
+
+object Prefs {
+    private fun sp(ctx: Context) = ctx.applicationContext.getSharedPreferences("azan_prefs", Context.MODE_PRIVATE)
+
+    fun zone(ctx: Context): String = sp(ctx).getString("zone", null) ?: Zones.DEFAULT
+    fun zoneChosen(ctx: Context): Boolean = sp(ctx).getString("zone", null) != null
+    fun setZone(ctx: Context, code: String) { sp(ctx).edit().putString("zone", code).apply() }
+
+    fun mode(ctx: Context, p: Prayer): Mode =
+        try { Mode.valueOf(sp(ctx).getString("mode_" + p.key, null) ?: p.defaultMode.name) } catch (e: Exception) { p.defaultMode }
+
+    fun setMode(ctx: Context, p: Prayer, m: Mode) { sp(ctx).edit().putString("mode_" + p.key, m.name).apply() }
+
+    /** A chosen azan audio file (content uri), or null = the phone's default alarm tone. */
+    fun soundUri(ctx: Context): String? = sp(ctx).getString("sound", null)
+    fun setSoundUri(ctx: Context, uri: String?) { sp(ctx).edit().putString("sound", uri).apply() }
+
+    fun lastFired(ctx: Context): Long = sp(ctx).getLong("fired", 0L)
+    fun setLastFired(ctx: Context, t: Long) { sp(ctx).edit().putLong("fired", t).apply() }
+
+    fun lastRefresh(ctx: Context): Long = sp(ctx).getLong("refreshed", 0L)
+    fun setLastRefresh(ctx: Context, t: Long) { sp(ctx).edit().putLong("refreshed", t).apply() }
+}
+
+/** In-app language: Bahasa Melayu (default) or English. */
+object LocaleHelper {
+    fun get(ctx: Context): String =
+        ctx.getSharedPreferences("azan_lang", Context.MODE_PRIVATE).getString("lang", "ms") ?: "ms"
+
+    fun set(ctx: Context, lang: String) {
+        ctx.getSharedPreferences("azan_lang", Context.MODE_PRIVATE).edit().putString("lang", lang).apply()
+    }
+
+    fun wrap(base: Context): Context {
+        val locale = Locale.forLanguageTag(get(base))
+        Locale.setDefault(locale)
+        val cfg = Configuration(base.resources.configuration)
+        cfg.setLocale(locale)
+        return base.createConfigurationContext(cfg)
+    }
+}
