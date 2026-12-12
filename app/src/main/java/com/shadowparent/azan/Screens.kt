@@ -186,54 +186,68 @@ fun HomeScreen(st: AzanState, dark: Boolean, open: (Screen) -> Unit) {
     val orange = Color(0xFFFFA000)
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         UpdateBanner()
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 st.place?.substringBefore(",") ?: Zones.byCode(st.zone).area.substringBefore(","),
-                Modifier.weight(1f), fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 1
+                Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1
             )
-            TextButton(onClick = { open(Screen.MONTH) }) { Text("📅", fontSize = 24.sp) }
-            TextButton(onClick = { st.showZone = true }) { Text("📍", fontSize = 24.sp) }
-            TextButton(onClick = { open(Screen.SETTINGS) }) { Text("⚙️", fontSize = 24.sp) }
+            TextButton(onClick = { open(Screen.MONTH) }) { Text("📅", fontSize = 22.sp) }
+            TextButton(onClick = { st.showZone = true }) { Text("📍", fontSize = 22.sp) }
+            TextButton(onClick = { open(Screen.SETTINGS) }) { Text("⚙️", fontSize = 22.sp) }
         }
 
-        Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             if (cur != null) {
                 Text(
                     stringResource(R.string.passed, Dates.prayerName(ctx, cur.prayer, cur.date)),
-                    fontSize = 28.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center
+                    fontSize = 24.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center
                 )
-                Text(stringResource(R.string.ago_fmt, durText(now - cur.timeMs)), color = teal, fontSize = 20.sp)
+                Text(stringResource(R.string.ago_fmt, durText(now - cur.timeMs)), color = teal, fontSize = 17.sp)
             } else {
                 Text(
                     if (st.loading) stringResource(R.string.loading) else stringResource(R.string.no_data),
-                    fontSize = 18.sp, textAlign = TextAlign.Center
+                    fontSize = 16.sp, textAlign = TextAlign.Center
                 )
             }
         }
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Button(
+                onClick = { scope.launch { st.refresh(true) } },
+                enabled = !st.loading,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp)
+            ) { Text("↻ " + stringResource(if (st.loading) R.string.refreshing else R.string.refresh)) }
             Button(
                 onClick = { open(Screen.QIBLA) },
                 shape = CircleShape,
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)
             ) { Text("🧭  " + stringResource(R.string.tab_qibla).uppercase(), fontWeight = FontWeight.Bold) }
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(Dates.hijri(lang, day, today), fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text(Dates.gregorian(lang, today, false).substringAfter(", "), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(Dates.hijri(lang, day, today), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(Dates.gregorian(lang, today, false).substringAfter(", "), fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
-        Text("📍 " + (st.place ?: Zones.byCode(st.zone).label), Modifier.clickable { st.showZone = true }, style = MaterialTheme.typography.bodyMedium)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("📍 " + (st.place ?: Zones.byCode(st.zone).label), Modifier.weight(1f).clickable { st.showZone = true },
+                style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            if (st.failed) Text(stringResource(R.string.offline_short), color = Color(0xFFFFB74D), style = MaterialTheme.typography.bodySmall)
+            else {
+                val last = Prefs.lastRefresh(ctx)
+                if (last > 0) Text(stringResource(R.string.widget_updated, Dates.hm(last)), style = MaterialTheme.typography.bodySmall)
+            }
+        }
 
         if (!st.zoneChosen) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.choose_zone_hint))
+                Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.choose_zone_hint), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                     Button(onClick = { st.showZone = true }) { Text(stringResource(R.string.choose_zone)) }
                 }
             }
@@ -241,40 +255,31 @@ fun HomeScreen(st: AzanState, dark: Boolean, open: (Screen) -> Unit) {
         if (next != null) {
             Text(
                 stringResource(R.string.next_in, Dates.prayerName(ctx, next.prayer, next.date), countdown(next.timeMs - now)),
-                color = teal, fontWeight = FontWeight.SemiBold
+                color = teal, fontWeight = FontWeight.SemiBold, fontSize = 15.sp
             )
         }
 
+        // the seven rows share what is left of the screen, so nothing needs to scroll
         Prayer.entries.forEach { p ->
             val isCur = cur != null && cur.prayer == p && cur.date == today
             val mode = st.modes[p] ?: p.defaultMode
             val c = if (isCur) orange else MaterialTheme.colorScheme.onSurface
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(cardBg).padding(horizontal = 18.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(12.dp)).background(cardBg).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(Dates.prayerName(ctx, p, today), Modifier.weight(1f), fontSize = 24.sp, color = c)
-                Text(if (day != null) Dates.hm(day.t[p.ordinal]) else "--:--", fontSize = 24.sp, color = c)
+                Text(Dates.prayerName(ctx, p, today), Modifier.weight(1f), fontSize = 20.sp, color = c)
+                Text(if (day != null) Dates.hm(day.t[p.ordinal]) else "--:--", fontSize = 20.sp, color = c)
                 Box(
-                    Modifier.padding(start = 14.dp).size(46.dp).clip(CircleShape)
+                    Modifier.padding(start = 12.dp).size(38.dp).clip(CircleShape)
                         .border(2.dp, if (mode == Mode.OFF) Color(0xFFE57373) else teal, CircleShape)
                         .clickable { st.cycle(p) },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(when (mode) { Mode.SOUND -> "🔊"; Mode.SILENT -> "🔔"; Mode.OFF -> "🚫" }, fontSize = 20.sp)
+                    Text(when (mode) { Mode.SOUND -> "🔊"; Mode.SILENT -> "🔔"; Mode.OFF -> "🚫" }, fontSize = 17.sp)
                 }
             }
         }
-        Text(stringResource(R.string.mode_legend), style = MaterialTheme.typography.bodySmall)
-
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { scope.launch { st.refresh(true) } }, enabled = !st.loading) {
-                Text("↻ " + stringResource(if (st.loading) R.string.refreshing else R.string.refresh))
-            }
-            val last = Prefs.lastRefresh(ctx)
-            if (last > 0) Text(stringResource(R.string.widget_updated, Dates.hm(last)), style = MaterialTheme.typography.bodySmall)
-        }
-        if (st.failed) Text(stringResource(R.string.offline_note), color = Color(0xFFB26A00), style = MaterialTheme.typography.bodySmall)
     }
 }
 
