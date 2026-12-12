@@ -100,4 +100,11 @@
     <string name="zone_label">JAKIM zone</string>
     <string name="place_label">Place</string>
     <string name="choose_ok">Select</string>
+    <string name="back">Back</string>
+    <string name="passed">%1$s time has started</string>
+    <string name="ago_fmt">± %1$s ago</string>
+    <string name="dur_min">%1$d minutes</string>
+    <string name="dur_hm">%1$d h %2$d min</string>
+    <string name="next_in">Next: %1$s in %2$s</string>
+    <string name="month_title">This month</string>
 </resources>

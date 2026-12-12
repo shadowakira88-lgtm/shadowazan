@@ -40,6 +40,7 @@ object Dates {
         val hh = if (h % 12 == 0) 12 else h % 12
         return "%d:%02d %s".format(hh, m, if (h % 24 < 12) "AM" else "PM")
     }
+    fun hmShort(sec: Int): String { val h = sec / 3600 % 24; return "%d:%02d".format(if (h % 12 == 0) 12 else h % 12, (sec % 3600) / 60) }
     fun hm(sec: Int): String = h12(sec / 3600 % 24, (sec % 3600) / 60)
     fun hm(ms: Long): String = java.time.Instant.ofEpochMilli(ms).atZone(MYT).let { h12(it.hour, it.minute) }
 
@@ -60,4 +61,18 @@ fun nextPrayer(ctx: Context, data: PrayerData?, now: Long): NextPrayer? {
         }
     }
     return null
+}
+
+/** The latest time that has already passed (today or earlier). Null when there is no data. */
+fun lastPrayer(ctx: Context, data: PrayerData?, now: Long): NextPrayer? {
+    data ?: return null
+    var best: NextPrayer? = null
+    for (d in data.days.sortedBy { it.date }) {
+        for (p in Prayer.entries) {
+            if (p == Prayer.IMSAK && Prefs.mode(ctx, p) == Mode.OFF) continue
+            val t = d.millis(p)
+            if (t <= now) best = NextPrayer(p, t, d.date) else return best
+        }
+    }
+    return best
 }

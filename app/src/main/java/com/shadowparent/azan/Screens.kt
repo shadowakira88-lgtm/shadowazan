@@ -7,6 +7,18 @@ import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -103,29 +115,35 @@ class AzanState(private val app: Context) {
     }
 }
 
+enum class Screen { HOME, QIBLA, SETTINGS, MONTH }
+
 @Composable
 fun AzanRoot(onLanguageChanged: () -> Unit) {
     val ctx = LocalContext.current
     val st = remember { AzanState(ctx.applicationContext) }
-    var tab by remember { mutableIntStateOf(0) }
+    var screen by remember { mutableStateOf(Screen.HOME) }
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     LaunchedEffect(Unit) {
         st.reload()
         st.refresh(false)
     }
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Text("🕌") }, label = { Text(stringResource(R.string.tab_times)) })
-                NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Text("🧭") }, label = { Text(stringResource(R.string.tab_qibla)) })
-                NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Text("⚙️") }, label = { Text(stringResource(R.string.tab_settings)) })
+    BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Image(painterResource(R.drawable.wallpaper), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Box(Modifier.fillMaxSize().background(if (dark) Color(0xB3081014) else Color(0x80FFFFFF)))
+        Column(Modifier.fillMaxSize()) {
+            if (screen != Screen.HOME) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { screen = Screen.HOME }) { Text("←  " + stringResource(R.string.back), fontSize = 18.sp) }
+                }
             }
-        }
-    ) { pad ->
-        Box(Modifier.padding(pad).fillMaxSize()) {
-            when (tab) {
-                0 -> HomeScreen(st)
-                1 -> QiblaScreen(st.data)
-                else -> SettingsScreen(st, onLanguageChanged)
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                when (screen) {
+                    Screen.HOME -> HomeScreen(st, dark) { screen = it }
+                    Screen.QIBLA -> QiblaScreen(st.data)
+                    Screen.SETTINGS -> SettingsScreen(st, onLanguageChanged)
+                    Screen.MONTH -> MonthScreen(st, dark)
+                }
             }
         }
     }
@@ -138,13 +156,19 @@ fun AzanRoot(onLanguageChanged: () -> Unit) {
     }
 }
 
+@Composable
+private fun durText(ms: Long): String {
+    val m = (ms / 60000).toInt().coerceAtLeast(0)
+    return if (m < 60) stringResource(R.string.dur_min, m) else stringResource(R.string.dur_hm, m / 60, m % 60)
+}
+
 private fun countdown(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)
     return "%d:%02d:%02d".format(s / 3600, (s % 3600) / 60, s % 60)
 }
 
 @Composable
-fun HomeScreen(st: AzanState) {
+fun HomeScreen(st: AzanState, dark: Boolean, open: (Screen) -> Unit) {
     val ctx = LocalContext.current
     val lang = LocaleHelper.get(ctx)
     val scope = rememberCoroutineScope()
@@ -154,22 +178,57 @@ fun HomeScreen(st: AzanState) {
     val today = java.time.Instant.ofEpochMilli(now).atZone(MYT).toLocalDate()
     val data = st.data
     val day = data?.day(today)
-    // reading the modes here makes the card follow a change of mode
-    st.modes.size
+    st.modes.size // reading the modes makes the screen follow a change of mode
+    val cur = lastPrayer(ctx, data, now)
     val next = nextPrayer(ctx, data, now)
+    val cardBg = if (dark) Color(0x99101E26) else Color(0xCCFFFFFF)
+    val teal = Color(0xFF14B8A6)
+    val orange = Color(0xFFFFA000)
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         UpdateBanner()
 
-        Column {
-            Text(Dates.gregorian(lang, today), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(Dates.hijri(lang, day, today), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
-            Text("📍 " + (st.place ?: Zones.byCode(st.zone).label), style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.clickable { st.showZone = true })
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                st.place?.substringBefore(",") ?: Zones.byCode(st.zone).area.substringBefore(","),
+                Modifier.weight(1f), fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 1
+            )
+            TextButton(onClick = { open(Screen.MONTH) }) { Text("📅", fontSize = 24.sp) }
+            TextButton(onClick = { st.showZone = true }) { Text("📍", fontSize = 24.sp) }
+            TextButton(onClick = { open(Screen.SETTINGS) }) { Text("⚙️", fontSize = 24.sp) }
         }
+
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (cur != null) {
+                Text(
+                    stringResource(R.string.passed, Dates.prayerName(ctx, cur.prayer, cur.date)),
+                    fontSize = 28.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center
+                )
+                Text(stringResource(R.string.ago_fmt, durText(now - cur.timeMs)), color = teal, fontSize = 20.sp)
+            } else {
+                Text(
+                    if (st.loading) stringResource(R.string.loading) else stringResource(R.string.no_data),
+                    fontSize = 18.sp, textAlign = TextAlign.Center
+                )
+            }
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Button(
+                onClick = { open(Screen.QIBLA) },
+                shape = CircleShape,
+                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)
+            ) { Text("🧭  " + stringResource(R.string.tab_qibla).uppercase(), fontWeight = FontWeight.Bold) }
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(Dates.hijri(lang, day, today), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(Dates.gregorian(lang, today, false).substringAfter(", "), fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        }
+        Text("📍 " + (st.place ?: Zones.byCode(st.zone).label), Modifier.clickable { st.showZone = true }, style = MaterialTheme.typography.bodyMedium)
 
         if (!st.zoneChosen) {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
@@ -179,52 +238,30 @@ fun HomeScreen(st: AzanState) {
                 }
             }
         }
-
-        Card(
-            Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF0F7B5F))
-        ) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (next != null) {
-                    Text(stringResource(R.string.next_prefix, Dates.prayerName(ctx, next.prayer, next.date)), color = Color.White.copy(alpha = 0.85f))
-                    Text(Dates.hm(next.timeMs), color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.Bold)
-                    Text(countdown(next.timeMs - now), color = Color.White, fontSize = 22.sp)
-                } else {
-                    Text(
-                        if (st.loading) stringResource(R.string.loading) else stringResource(R.string.no_data),
-                        color = Color.White, textAlign = TextAlign.Center
-                    )
-                }
-            }
+        if (next != null) {
+            Text(
+                stringResource(R.string.next_in, Dates.prayerName(ctx, next.prayer, next.date), countdown(next.timeMs - now)),
+                color = teal, fontWeight = FontWeight.SemiBold
+            )
         }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(vertical = 4.dp)) {
-                Prayer.entries.forEachIndexed { i, p ->
-                    if (i > 0) HorizontalDivider()
-                    val hot = next != null && next.prayer == p && next.date == today
-                    val mode = st.modes[p] ?: p.defaultMode
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            Dates.prayerName(ctx, p, today), Modifier.weight(1f),
-                            fontWeight = if (hot) FontWeight.Bold else FontWeight.Normal,
-                            color = if (hot) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            if (day != null) Dates.hm(day.t[p.ordinal]) else "--:--", fontSize = 20.sp,
-                            fontWeight = if (hot) FontWeight.Bold else FontWeight.Medium,
-                            color = if (hot) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                        )
-                        TextButton(onClick = { st.cycle(p) }) {
-                            Text(
-                                when (mode) { Mode.SOUND -> "🔊"; Mode.SILENT -> "🔔"; Mode.OFF -> "🚫" },
-                                fontSize = 20.sp
-                            )
-                        }
-                    }
+        Prayer.entries.forEach { p ->
+            val isCur = cur != null && cur.prayer == p && cur.date == today
+            val mode = st.modes[p] ?: p.defaultMode
+            val c = if (isCur) orange else MaterialTheme.colorScheme.onSurface
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(cardBg).padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(Dates.prayerName(ctx, p, today), Modifier.weight(1f), fontSize = 24.sp, color = c)
+                Text(if (day != null) Dates.hm(day.t[p.ordinal]) else "--:--", fontSize = 24.sp, color = c)
+                Box(
+                    Modifier.padding(start = 14.dp).size(46.dp).clip(CircleShape)
+                        .border(2.dp, if (mode == Mode.OFF) Color(0xFFE57373) else teal, CircleShape)
+                        .clickable { st.cycle(p) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(when (mode) { Mode.SOUND -> "🔊"; Mode.SILENT -> "🔔"; Mode.OFF -> "🚫" }, fontSize = 20.sp)
                 }
             }
         }
@@ -238,6 +275,39 @@ fun HomeScreen(st: AzanState) {
             if (last > 0) Text(stringResource(R.string.widget_updated, Dates.hm(last)), style = MaterialTheme.typography.bodySmall)
         }
         if (st.failed) Text(stringResource(R.string.offline_note), color = Color(0xFFB26A00), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+fun MonthScreen(st: AzanState, dark: Boolean) {
+    val ctx = LocalContext.current
+    val lang = LocaleHelper.get(ctx)
+    val today = LocalDate.now(MYT)
+    val days = st.data?.days?.sortedBy { it.date }.orEmpty().filter { !it.date.isBefore(today.minusDays(1)) || true }
+    val cols = listOf(Prayer.FAJR, Prayer.SYURUK, Prayer.DHUHR, Prayer.ASR, Prayer.MAGHRIB, Prayer.ISHA)
+    val fmt = java.time.format.DateTimeFormatter.ofPattern("EEE d", java.util.Locale.forLanguageTag(lang))
+    val cardBg = if (dark) Color(0x99101E26) else Color(0xCCFFFFFF)
+    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
+        Text(stringResource(R.string.month_title), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(placeLabel(ctx), style = MaterialTheme.typography.bodySmall)
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)) {
+            Text("", Modifier.weight(1.3f))
+            cols.forEach { Text(Dates.prayerName(ctx, it, LocalDate.of(2026, 1, 1)), Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1) }
+        }
+        if (days.isEmpty()) Text(stringResource(R.string.no_data))
+        LazyColumn(Modifier.weight(1f)) {
+            items(days, key = { it.date.toString() }) { d ->
+                val isToday = d.date == today
+                val c = if (isToday) Color(0xFFFFA000) else MaterialTheme.colorScheme.onSurface
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp)).background(cardBg).padding(horizontal = 4.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(d.date.format(fmt), Modifier.weight(1.3f), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c)
+                    cols.forEach { Text(Dates.hmShort(d.t[it.ordinal]), Modifier.weight(1f), fontSize = 12.sp, color = c, textAlign = TextAlign.Center) }
+                }
+            }
+        }
     }
 }
 

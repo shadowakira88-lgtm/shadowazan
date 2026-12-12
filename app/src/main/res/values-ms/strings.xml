@@ -100,4 +100,11 @@
     <string name="zone_label">Zon JAKIM</string>
     <string name="place_label">Lokasi</string>
     <string name="choose_ok">Pilih</string>
+    <string name="back">Kembali</string>
+    <string name="passed">Waktu %1$s telah masuk</string>
+    <string name="ago_fmt">± %1$s lalu</string>
+    <string name="dur_min">%1$d minit</string>
+    <string name="dur_hm">%1$d j %2$d min</string>
+    <string name="next_in">Seterusnya: %1$s dalam %2$s</string>
+    <string name="month_title">Takwim bulan ini</string>
 </resources>
