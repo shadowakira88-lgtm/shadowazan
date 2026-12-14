@@ -67,6 +67,7 @@ object WidgetUi {
             v.setChronometer(R.id.w_count, SystemClock.elapsedRealtime(), null, false)
         }
         v.setTextViewText(R.id.w_dates, Dates.gregorian(lang, today, true) + " · " + Dates.hijri(lang, day, today))
+        v.setTextViewText(R.id.w_place, "📍 " + placeLabel(ctx))
         five.forEachIndexed { i, p ->
             v.setTextViewText(names[i], Dates.prayerName(ctx, p, today))
             v.setTextViewText(times[i], if (day != null) Dates.hm(day.t[p.ordinal]) else "--:--")
