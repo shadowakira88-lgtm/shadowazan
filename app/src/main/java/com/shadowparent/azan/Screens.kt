@@ -97,6 +97,18 @@ class AzanState(private val app: Context) {
         loading = false
     }
 
+    /** Find where the phone is now; when it is a different place, switch to it. Returns the new place or null. */
+    suspend fun autoLocate(): Place? {
+        if (!Prefs.autoLocation(app) || !Qibla.hasLocationPermission(app)) return null
+        loading = true
+        val d = try { Locate.detect(app) } catch (e: Exception) { null }
+        loading = false
+        val p = d?.place ?: return null
+        if (p.label == place && p.code == zone) return null
+        chooseZone(p.code, p.label)
+        return p
+    }
+
     suspend fun chooseZone(code: String, placeName: String? = null) {
         Prefs.setZone(app, code, placeName)
         zone = code
@@ -123,9 +135,24 @@ fun AzanRoot(onLanguageChanged: () -> Unit) {
     val st = remember { AzanState(ctx.applicationContext) }
     var screen by remember { mutableStateOf(Screen.HOME) }
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val scope0 = rememberCoroutineScope()
+    fun locate() {
+        scope0.launch {
+            val p = st.autoLocate()
+            if (p != null) Toast.makeText(ctx, ctx.getString(R.string.gps_found, p.label), Toast.LENGTH_LONG).show()
+        }
+    }
+    val askLoc = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { locate() }
     LaunchedEffect(Unit) {
         st.reload()
         st.refresh(false)
+        if (Prefs.autoLocation(ctx)) {
+            if (Qibla.hasLocationPermission(ctx)) locate()
+            else if (!Prefs.locAsked(ctx)) {
+                Prefs.setLocAsked(ctx)
+                askLoc.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+            }
+        }
     }
     BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -218,7 +245,13 @@ fun HomeScreen(st: AzanState, dark: Boolean, open: (Screen) -> Unit) {
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Button(
-                onClick = { scope.launch { st.refresh(true) } },
+                onClick = {
+                    scope.launch {
+                        val p = st.autoLocate()
+                        if (p != null) Toast.makeText(ctx, ctx.getString(R.string.gps_found, p.label), Toast.LENGTH_LONG).show()
+                        else st.refresh(true)
+                    }
+                },
                 enabled = !st.loading,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp)
             ) { Text("↻ " + stringResource(if (st.loading) R.string.refreshing else R.string.refresh)) }
@@ -440,6 +473,11 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.zone), fontWeight = FontWeight.Bold)
+                var auto by remember { mutableStateOf(Prefs.autoLocation(ctx)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.auto_location), Modifier.weight(1f))
+                    androidx.compose.material3.Switch(checked = auto, onCheckedChange = { auto = it; Prefs.setAutoLocation(ctx, it) })
+                }
                 Text((st.place ?: Zones.byCode(st.zone).label) + " (" + st.zone + ")")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { st.showZone = true }) { Text(stringResource(R.string.choose_zone)) }

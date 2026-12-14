@@ -108,4 +108,5 @@
     <string name="next_in">Seterusnya: %1$s dalam %2$s</string>
     <string name="month_title">Takwim bulan ini</string>
     <string name="offline_short">Tiada internet, waktu tersimpan</string>
+    <string name="auto_location">Kemas kini lokasi automatik (bila buka app dan tekan Refresh)</string>
 </resources>

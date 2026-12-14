@@ -108,4 +108,5 @@
     <string name="next_in">Next: %1$s in %2$s</string>
     <string name="month_title">This month</string>
     <string name="offline_short">Offline, saved times</string>
+    <string name="auto_location">Update my location automatically (when opening the app and on Refresh)</string>
 </resources>

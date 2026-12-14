@@ -40,6 +40,12 @@ object Prefs {
     /** "Sungkai, Perak": the town chosen by the user (null when only a zone was chosen). */
     fun place(ctx: Context): String? = sp(ctx).getString("place", null)
 
+    /** Update the place from GPS when the app opens and on Refresh (default on). */
+    fun autoLocation(ctx: Context): Boolean = sp(ctx).getBoolean("auto_loc", true)
+    fun setAutoLocation(ctx: Context, v: Boolean) { sp(ctx).edit().putBoolean("auto_loc", v).apply() }
+    fun locAsked(ctx: Context): Boolean = sp(ctx).getBoolean("loc_asked", false)
+    fun setLocAsked(ctx: Context) { sp(ctx).edit().putBoolean("loc_asked", true).apply() }
+
     /** "auto" (follow the phone), "light" or "dark". */
     fun theme(ctx: Context): String = sp(ctx).getString("theme", null) ?: "auto"
     fun setTheme(ctx: Context, v: String) { sp(ctx).edit().putString("theme", v).apply() }
