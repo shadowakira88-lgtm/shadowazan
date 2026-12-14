@@ -82,8 +82,8 @@ object WidgetUi {
             else ""
         )
 
-        val refresh = PendingIntent.getBroadcast(
-            ctx, 10, Intent(ctx, AzanWidget::class.java).setAction(AzanWidget.ACT_REFRESH),
+        val refresh = PendingIntent.getActivity(
+            ctx, 10, Intent(ctx, RefreshActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         v.setOnClickPendingIntent(R.id.w_refresh, refresh)

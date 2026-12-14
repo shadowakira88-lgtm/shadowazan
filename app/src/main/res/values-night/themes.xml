@@ -4,4 +4,8 @@
         <item name="android:statusBarColor">#FF0B3D31</item>
         <item name="android:windowBackground">#FF121614</item>
     </style>
+    <style name="Theme.Azan.Transparent" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
 </resources>
