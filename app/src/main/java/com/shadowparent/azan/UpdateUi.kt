@@ -31,7 +31,7 @@ fun UpdateBanner() {
     when (val s = st) {
         is UpState.Ready -> Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("🔔 " + stringResource(R.string.update_banner_ready, s.info.versionName), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.update_banner_ready, s.info.versionName), fontWeight = FontWeight.Medium)
                 Button(onClick = { Updater.install(ctx, s.file) }) { Text(stringResource(R.string.update_install_now)) }
             }
         }
@@ -53,7 +53,7 @@ fun UpdateCard() {
     val st by UpdateManager.state.collectAsState()
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.update_title), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.update_title), fontWeight = FontWeight.Medium)
             Text(stringResource(R.string.update_current, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodySmall)
             when (val s = st) {
                 is UpState.Idle, is UpState.Failed, is UpState.UpToDate -> {
@@ -65,7 +65,7 @@ fun UpdateCard() {
                 }
                 is UpState.Checking -> Text(stringResource(R.string.update_checking))
                 is UpState.Downloading -> {
-                    Text(stringResource(R.string.update_available, s.info.versionName), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.update_available, s.info.versionName), fontWeight = FontWeight.Medium)
                     if (s.total > 0) {
                         Text(stringResource(R.string.update_downloading_mb, mb(s.bytes), mb(s.total)))
                         LinearProgressIndicator(progress = { (s.bytes.toFloat() / s.total).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
@@ -75,7 +75,7 @@ fun UpdateCard() {
                     }
                 }
                 is UpState.Ready -> {
-                    Text(stringResource(R.string.update_banner_ready, s.info.versionName), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.update_banner_ready, s.info.versionName), fontWeight = FontWeight.Medium)
                     Button(onClick = { Updater.install(ctx, s.file) }) { Text(stringResource(R.string.update_install_now)) }
                 }
             }

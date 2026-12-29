@@ -46,6 +46,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -221,11 +223,11 @@ fun HomeScreen(st: AzanState, dark: Boolean, open: (Screen) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 st.place?.substringBefore(",") ?: Zones.byCode(st.zone).area.substringBefore(","),
-                Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.Bold, maxLines = 1
+                Modifier.weight(1f), fontSize = 24.sp, fontWeight = FontWeight.Medium, maxLines = 1
             )
-            TextButton(onClick = { open(Screen.MONTH) }) { Text("📅", fontSize = 22.sp) }
-            TextButton(onClick = { st.showZone = true }) { Text("📍", fontSize = 22.sp) }
-            TextButton(onClick = { open(Screen.SETTINGS) }) { Text("⚙️", fontSize = 22.sp) }
+            IconButton(onClick = { open(Screen.MONTH) }) { Icon(AzanIcons.Calendar, null, Modifier.size(24.dp)) }
+            IconButton(onClick = { st.showZone = true }) { Icon(AzanIcons.Pin, null, Modifier.size(24.dp)) }
+            IconButton(onClick = { open(Screen.SETTINGS) }) { Icon(AzanIcons.Settings, null, Modifier.size(24.dp)) }
         }
 
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -254,22 +256,31 @@ fun HomeScreen(st: AzanState, dark: Boolean, open: (Screen) -> Unit) {
                 },
                 enabled = !st.loading,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp)
-            ) { Text("↻ " + stringResource(if (st.loading) R.string.refreshing else R.string.refresh)) }
+            ) {
+                Icon(AzanIcons.Refresh, null, Modifier.size(18.dp))
+                Text(stringResource(if (st.loading) R.string.refreshing else R.string.refresh), Modifier.padding(start = 8.dp))
+            }
             Button(
                 onClick = { open(Screen.QIBLA) },
                 shape = CircleShape,
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)
-            ) { Text("🧭  " + stringResource(R.string.tab_qibla).uppercase(), fontWeight = FontWeight.Bold) }
+            ) {
+                Icon(AzanIcons.Compass, null, Modifier.size(18.dp))
+                Text(stringResource(R.string.tab_qibla), Modifier.padding(start = 8.dp), fontWeight = FontWeight.Medium)
+            }
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(Dates.hijri(lang, day, today), fontWeight = FontWeight.Bold, fontSize = 16.sp)
-            Text(Dates.gregorian(lang, today, false).substringAfter(", "), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(Dates.hijri(lang, day, today), fontWeight = FontWeight.Medium, fontSize = 16.sp)
+            Text(Dates.gregorian(lang, today, false).substringAfter(", "), fontWeight = FontWeight.Medium, fontSize = 16.sp)
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("📍 " + (st.place ?: Zones.byCode(st.zone).label), Modifier.weight(1f).clickable { st.showZone = true },
-                style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            Row(Modifier.weight(1f).clickable { st.showZone = true }, verticalAlignment = Alignment.CenterVertically) {
+                Icon(AzanIcons.Pin, null, Modifier.size(16.dp))
+                Text(st.place ?: Zones.byCode(st.zone).label, Modifier.padding(start = 4.dp),
+                    style = MaterialTheme.typography.bodySmall, maxLines = 1)
+            }
             if (st.failed) Text(stringResource(R.string.offline_short), color = Color(0xFFFFB74D), style = MaterialTheme.typography.bodySmall)
             else {
                 val last = Prefs.lastRefresh(ctx)
@@ -288,7 +299,7 @@ fun HomeScreen(st: AzanState, dark: Boolean, open: (Screen) -> Unit) {
         if (next != null) {
             Text(
                 stringResource(R.string.next_in, Dates.prayerName(ctx, next.prayer, next.date), countdown(next.timeMs - now)),
-                color = teal, fontWeight = FontWeight.SemiBold, fontSize = 15.sp
+                color = teal, fontWeight = FontWeight.Medium, fontSize = 16.sp
             )
         }
 
@@ -304,12 +315,16 @@ fun HomeScreen(st: AzanState, dark: Boolean, open: (Screen) -> Unit) {
                 Text(Dates.prayerName(ctx, p, today), Modifier.weight(1f), fontSize = 20.sp, color = c)
                 Text(if (day != null) Dates.hm(day.t[p.ordinal]) else "--:--", fontSize = 20.sp, color = c)
                 Box(
-                    Modifier.padding(start = 12.dp).size(38.dp).clip(CircleShape)
-                        .border(2.dp, if (mode == Mode.OFF) Color(0xFFE57373) else teal, CircleShape)
+                    Modifier.padding(start = 12.dp).size(40.dp).clip(CircleShape)
+                        .border(1.5.dp, if (mode == Mode.OFF) Color(0xFFE57373) else teal, CircleShape)
                         .clickable { st.cycle(p) },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(when (mode) { Mode.SOUND -> "🔊"; Mode.SILENT -> "🔔"; Mode.OFF -> "🚫" }, fontSize = 17.sp)
+                    Icon(
+                        when (mode) { Mode.SOUND -> AzanIcons.Sound; Mode.SILENT -> AzanIcons.Bell; Mode.OFF -> AzanIcons.BellOff },
+                        null, Modifier.size(20.dp),
+                        tint = if (mode == Mode.OFF) Color(0xFFE57373) else teal
+                    )
                 }
             }
         }
@@ -326,11 +341,11 @@ fun MonthScreen(st: AzanState, dark: Boolean) {
     val fmt = java.time.format.DateTimeFormatter.ofPattern("EEE d", java.util.Locale.forLanguageTag(lang))
     val cardBg = if (dark) Color(0x99101E26) else Color(0xCCFFFFFF)
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp)) {
-        Text(stringResource(R.string.month_title), fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.month_title), fontSize = 22.sp, fontWeight = FontWeight.Medium)
         Text(placeLabel(ctx), style = MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp)) {
             Text("", Modifier.weight(1.3f))
-            cols.forEach { Text(Dates.prayerName(ctx, it, LocalDate.of(2026, 1, 1)), Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 1) }
+            cols.forEach { Text(Dates.prayerName(ctx, it, LocalDate.of(2026, 1, 1)), Modifier.weight(1f), fontSize = 11.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center, maxLines = 1) }
         }
         if (days.isEmpty()) Text(stringResource(R.string.no_data))
         LazyColumn(Modifier.weight(1f)) {
@@ -341,7 +356,7 @@ fun MonthScreen(st: AzanState, dark: Boolean) {
                     Modifier.fillMaxWidth().padding(vertical = 2.dp).clip(RoundedCornerShape(8.dp)).background(cardBg).padding(horizontal = 4.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(d.date.format(fmt), Modifier.weight(1.3f), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c)
+                    Text(d.date.format(fmt), Modifier.weight(1.3f), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = c)
                     cols.forEach { Text(Dates.hmShort(d.t[it.ordinal]), Modifier.weight(1f), fontSize = 12.sp, color = c, textAlign = TextAlign.Center) }
                 }
             }
@@ -468,11 +483,11 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(stringResource(R.string.tab_settings), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.tab_settings), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Medium)
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.zone), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.zone), fontWeight = FontWeight.Medium)
                 var auto by remember { mutableStateOf(Prefs.autoLocation(ctx)) }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.auto_location), Modifier.weight(1f))
@@ -484,14 +499,17 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
                     OutlinedButton(onClick = {
                         if (Qibla.hasLocationPermission(ctx)) detect()
                         else askLoc.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
-                    }) { Text("📍 " + stringResource(R.string.use_gps)) }
+                    }) {
+                        Icon(AzanIcons.Pin, null, Modifier.size(18.dp))
+                        Text(stringResource(R.string.use_gps), Modifier.padding(start = 8.dp))
+                    }
                 }
             }
         }
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.tune_title), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.tune_title), fontWeight = FontWeight.Medium)
                 Text(stringResource(R.string.tune_hint), style = MaterialTheme.typography.bodySmall)
                 var ver by remember { mutableIntStateOf(0) }
                 Prayer.entries.forEach { p ->
@@ -505,7 +523,7 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
                         OutlinedButton(onClick = { set(off - 1) }) { Text("−") }
                         Text(
                             (if (off > 0) "+" else "") + off + " " + stringResource(R.string.minute_short),
-                            Modifier.padding(horizontal = 8.dp), fontWeight = if (off != 0) FontWeight.Bold else FontWeight.Normal
+                            Modifier.padding(horizontal = 8.dp), fontWeight = if (off != 0) FontWeight.Medium else FontWeight.Normal
                         )
                         OutlinedButton(onClick = { set(off + 1) }) { Text("+") }
                     }
@@ -515,7 +533,7 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.sound), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.sound), fontWeight = FontWeight.Medium)
                 Text(
                     if (sound == null) stringResource(R.string.sound_default)
                     else stringResource(R.string.sound_file, Uri.parse(sound).lastPathSegment ?: "audio")
@@ -542,7 +560,7 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.theme_title), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.theme_title), fontWeight = FontWeight.Medium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("auto" to R.string.theme_auto, "light" to R.string.theme_light, "dark" to R.string.theme_dark).forEach { (k, r) ->
                         FilterChip(selected = ThemeState.mode == k, onClick = { ThemeState.mode = k; Prefs.setTheme(ctx, k) }, label = { Text(stringResource(r)) })
@@ -553,7 +571,7 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.language), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.language), fontWeight = FontWeight.Medium)
                 val cur = LocaleHelper.get(ctx)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = cur == "ms", onClick = { if (cur != "ms") { LocaleHelper.set(ctx, "ms"); onLanguageChanged() } }, label = { Text("Bahasa Melayu") })
@@ -564,7 +582,7 @@ fun SettingsScreen(st: AzanState, onLanguageChanged: () -> Unit) {
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.battery_title), fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.battery_title), fontWeight = FontWeight.Medium)
                 Text(stringResource(R.string.battery_hint), style = MaterialTheme.typography.bodySmall)
                 val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
                 val ignoring = pm.isIgnoringBatteryOptimizations(ctx.packageName)

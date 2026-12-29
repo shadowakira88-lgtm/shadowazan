@@ -167,8 +167,8 @@ fun QiblaScreen(data: PrayerData?) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(stringResource(R.string.tab_qibla), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("%.0f°".format(bearing), fontSize = 40.sp, fontWeight = FontWeight.Bold, color = if (aligned) Color(0xFF2E9E5B) else MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(R.string.tab_qibla), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Medium)
+        Text("%.0f°".format(bearing), fontSize = 40.sp, fontWeight = FontWeight.Medium, color = if (aligned) Color(0xFF2E9E5B) else MaterialTheme.colorScheme.onSurface)
         Text(source, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
 
         Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
@@ -222,7 +222,7 @@ fun QiblaScreen(data: PrayerData?) {
                 aligned -> stringResource(R.string.qibla_aligned)
                 else -> stringResource(R.string.qibla_turn)
             },
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.Medium,
             color = if (aligned) Color(0xFF2E9E5B) else MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
@@ -235,7 +235,7 @@ fun QiblaScreen(data: PrayerData?) {
             }) { Text(stringResource(R.string.qibla_allow_location)) }
         }
         if (hasSensor) {
-            Text(stringResource(R.string.qibla_adjust, adj), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.qibla_adjust, adj), fontWeight = FontWeight.Medium)
             androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.OutlinedButton(onClick = { adj = (adj - 1).coerceIn(-90, 90); Prefs.setQiblaOffset(ctx, adj) }) { Text("−1°") }
                 androidx.compose.material3.OutlinedButton(onClick = { adj = 0; Prefs.setQiblaOffset(ctx, 0) }) { Text(stringResource(R.string.qibla_adjust_reset)) }

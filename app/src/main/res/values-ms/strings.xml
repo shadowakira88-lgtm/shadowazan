@@ -36,7 +36,7 @@
     <string name="refresh">Refresh</string>
     <string name="refreshing">Sedang refresh…</string>
     <string name="offline_note">Tak dapat hubungi JAKIM. Waktu yang tersimpan masih digunakan.</string>
-    <string name="mode_legend">🔊 bunyi azan + notifikasi · 🔔 notifikasi sahaja (senyap) · 🚫 mati. Tekan ikon untuk tukar.</string>
+    <string name="mode_legend">bunyi azan + notifikasi · notifikasi sahaja · mati. Tekan ikon untuk tukar.</string>
 
     <string name="zone">Zon</string>
     <string name="use_gps">Guna lokasi saya</string>
@@ -64,7 +64,7 @@
     <string name="qibla_from_zone">Dari zon JAKIM (benarkan lokasi untuk lebih tepat)</string>
     <string name="qibla_from_default">Lalai (Kuala Lumpur). Benarkan lokasi untuk arah tepat.</string>
     <string name="qibla_no_sensor">Telefon ini tiada sensor kompas. Guna sudut dari utara.</string>
-    <string name="qibla_aligned">Abang menghadap Kiblat ✓</string>
+    <string name="qibla_aligned">Abang menghadap Kiblat</string>
     <string name="qibla_turn">Pusing sehingga penanda hijau di atas</string>
     <string name="qibla_calibrate">Kompas perlu dikalibrasi: gerakkan telefon bentuk angka 8.</string>
     <string name="qibla_allow_location">Benarkan lokasi</string>

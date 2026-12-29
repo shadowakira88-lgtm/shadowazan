@@ -36,7 +36,7 @@
     <string name="refresh">Refresh</string>
     <string name="refreshing">Refreshing…</string>
     <string name="offline_note">Could not reach JAKIM. The saved times are still used.</string>
-    <string name="mode_legend">🔊 azan sound + notification · 🔔 notification only (silent) · 🚫 off. Tap the icon to change.</string>
+    <string name="mode_legend">azan sound + notification · notification only · off. Tap the icon to change.</string>
 
     <string name="zone">Zone</string>
     <string name="use_gps">Use my location</string>
@@ -64,7 +64,7 @@
     <string name="qibla_from_zone">From the JAKIM zone (allow location for more accuracy)</string>
     <string name="qibla_from_default">Default (Kuala Lumpur). Allow location for your exact direction.</string>
     <string name="qibla_no_sensor">This phone has no compass sensor. Use the angle from north.</string>
-    <string name="qibla_aligned">You are facing the Qibla ✓</string>
+    <string name="qibla_aligned">You are facing the Qibla</string>
     <string name="qibla_turn">Turn until the green marker is at the top</string>
     <string name="qibla_calibrate">Compass needs calibration: move the phone in a figure 8.</string>
     <string name="qibla_allow_location">Allow location</string>

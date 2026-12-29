@@ -51,7 +51,7 @@ object Notifier {
         )
         val b = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("🕌 $title")
+            .setContentTitle(title)
             .setContentText(text)
             .setContentIntent(open)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

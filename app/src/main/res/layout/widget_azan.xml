@@ -21,17 +21,16 @@
             android:singleLine="true"
             android:textColor="@color/w_accent"
             android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textStyle="normal" />
 
-        <TextView
+        <ImageView
             android:id="@+id/w_refresh"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:gravity="center"
-            android:text="↻"
-            android:textColor="@color/w_accent"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:padding="6dp"
+            android:contentDescription="@string/refresh"
+            android:src="@drawable/ic_refresh"
+            android:tint="@color/w_accent" />
     </LinearLayout>
 
     <LinearLayout
@@ -46,7 +45,7 @@
             android:layout_height="wrap_content"
             android:textColor="@color/w_text"
             android:textSize="24sp"
-            android:textStyle="bold" />
+            android:textStyle="normal" />
 
         <Chronometer
             android:id="@+id/w_count"
@@ -68,12 +67,15 @@
 
     <TextView
         android:id="@+id/w_place"
+        android:drawableStart="@drawable/ic_pin"
+        android:drawablePadding="4dp"
+        android:drawableTint="@color/w_accent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:singleLine="true"
         android:textColor="@color/w_accent"
         android:textSize="12sp"
-        android:textStyle="bold" />
+        android:textStyle="normal" />
 
     <LinearLayout
         android:layout_width="match_parent"
